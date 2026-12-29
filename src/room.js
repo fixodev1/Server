@@ -28,7 +28,13 @@ export class Room {
     const [connection, server] = Object.values(pair);
     server.accept();
 
-    const role = extra?.role || 'admin';
+    // role — URL path එකෙන් ගන්න (extra parameter වැඩ නෑ)
+    let role = 'admin';
+    if (url.pathname.includes('/ws/client/')) {
+      role = 'client';
+    } else if (url.pathname.includes('/ws/admin/')) {
+      role = 'admin';
+    }
 
     if (role === 'client') {
       this.client = server;
