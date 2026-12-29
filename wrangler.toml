@@ -1,0 +1,15 @@
+name = "sync-relay"
+main = "src/index.js"
+compatibility_date = "2024-10-01"
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "Room"
+
+[[durable_objects.bindings]]
+name = "AUTH"
+class_name = "AuthStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room", "AuthStore"]
