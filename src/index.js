@@ -16,7 +16,6 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // CORS preflight
     if (request.method === 'OPTIONS') {
       return new Response(null, {
         headers: {
@@ -27,12 +26,10 @@ export default {
       });
     }
 
-    // health check
     if (path === '/' && request.method === 'GET') {
       return json({ ok: true, service: 'sync-relay', ts: Date.now() });
     }
 
-    // auth routes → AuthStore DO (global instance)
     if (path.startsWith('/api/')) {
       const sub = path.replace('/api', '') || '/';
       const authId = env.AUTH.idFromName('global');
@@ -45,25 +42,22 @@ export default {
       return auth.fetch(newReq);
     }
 
-    // device client WebSocket
     if (path.startsWith('/ws/client/')) {
       const key = path.split('/')[3];
       if (!key) return json({ error: 'no key' }, 400);
       const id = env.RELAY.idFromName(`channel:${key}`);
       const room = env.RELAY.get(id);
-      return room.fetch(request, { role: 'client', key });
+      return room.fetch(request);
     }
 
-    // dashboard client WebSocket
     if (path.startsWith('/ws/admin/')) {
       const key = path.split('/')[3];
       if (!key) return json({ error: 'no key' }, 400);
       const id = env.RELAY.idFromName(`channel:${key}`);
       const room = env.RELAY.get(id);
-      return room.fetch(request, { role: 'admin', key });
+      return room.fetch(request);
     }
 
-    // history
     if (path.startsWith('/api/history/') && request.method === 'GET') {
       const key = path.split('/')[3];
       if (!key) return json({ error: 'no key' }, 400);
